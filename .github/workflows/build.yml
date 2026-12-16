@@ -1,0 +1,57 @@
+name: Build BrhoAnalyticsTweak
+
+on:
+  push:
+    branches: [ main, master ]
+    paths-ignore:
+      - 'README.md'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ldid, dpkg and Theos
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install ldid dpkg
+          export THEOS="$HOME/theos"
+          git clone --recursive --depth=1 https://github.com/theos/theos.git "$THEOS"
+          mkdir -p "$THEOS/sdks"
+          ln -s "$(xcrun --sdk iphoneos --show-sdk-path)" "$THEOS/sdks/"
+
+      - name: Build Tweak (.dylib & .deb)
+        run: |
+          export THEOS="$HOME/theos"
+          if [ -f "BrhoTweak_Source/Makefile" ]; then
+            cd BrhoTweak_Source
+          elif [ -f "brhow-main/Makefile" ]; then
+            cd brhow-main
+          fi
+
+          FINALPACKAGE=1 make clean package
+
+          mkdir -p "$GITHUB_WORKSPACE/output"
+
+          DYLIB_PATH=$(find .theos/obj -name "BrhoAnalyticsTweak.dylib" | head -n 1)
+          if [ -z "$DYLIB_PATH" ]; then
+            echo "Error: BrhoAnalyticsTweak.dylib not found!"
+            exit 1
+          fi
+
+          cp "$DYLIB_PATH" "$GITHUB_WORKSPACE/output/BrhoAnalyticsTweak.dylib"
+          ldid -S "$GITHUB_WORKSPACE/output/BrhoAnalyticsTweak.dylib"
+
+          if ls packages/*.deb 1> /dev/null 2>&1; then
+            cp packages/*.deb "$GITHUB_WORKSPACE/output/"
+          fi
+
+          ls -la "$GITHUB_WORKSPACE/output"
+
+      - name: Upload BrhoAnalyticsTweak Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BrhoAnalyticsTweak-build
+          path: output/

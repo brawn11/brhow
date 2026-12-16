@@ -1,0 +1,9 @@
+Package: com.brho.analyticstweak
+Name: BrhoAnalyticsTweak
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Accurate app launch analytics with Supabase + Welcome Banner (Skip directly to app)
+Maintainer: BRHO
+Author: BRHO
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)
