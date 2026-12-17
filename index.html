@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRHO VIP & Analytics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'IBM Plex Sans Arabic', sans-serif; background-color: #090d16; color: #f1f5f9; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
+  <div class="max-w-lg w-full p-8 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl">
+    <span class="inline-block px-3 py-1 mb-4 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+      ✦ BRHO VIP ✦
+    </span>
+    <h1 class="text-2xl font-bold text-white mb-3">نظام الإحصائيات مفعّل</h1>
+    <p class="text-slate-400 text-sm leading-relaxed mb-6">
+      هذا المستودع يجمع بين تويك الرسالة الترحيبية (<code class="text-violet-400">BrhoTweak.dylib</code>) ونظام تسجيل الزيارات المرتبط مباشرة بقاعدة بيانات Supabase للويب وتطبيقات iOS.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+      <a href="dashboard.html" class="inline-block px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition">
+        لوحة التحليلات
+      </a>
+      <a href="https://t.me/+9R6AdlJ26cNlZWFk" target="_blank" rel="noopener" class="inline-block px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold transition">
+        اشترك بالقناة لكل جديد
+      </a>
+    </div>
+  </div>
+
+  <!-- ربط تتبع الزيارات للويب -->
+  <script src="config.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>

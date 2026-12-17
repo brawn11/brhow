@@ -1,0 +1,9 @@
+Package: com.brho.tweak
+Name: BrhoTweak
+Version: 3.0.0
+Architecture: iphoneos-arm
+Description: BRHO VIP Welcome Banner with Telegram Channel Button & Integrated Supabase Visit Analytics.
+Maintainer: brho <https://t.me/+9R6AdlJ26cNlZWFk>
+Author: brho
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)

@@ -1,0 +1,63 @@
+name: Build BrhoTweak (Welcome & Analytics)
+
+on:
+  push:
+    branches: [ main, master ]
+    paths-ignore:
+      - 'config.js'
+      - 'tracker.js'
+      - 'dashboard.html'
+      - 'index.html'
+      - 'hh.html'
+      - 'setup.sql'
+      - 'README.md'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ldid and Theos
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install ldid
+          export THEOS="$HOME/theos"
+          git clone --recursive --depth=1 https://github.com/theos/theos.git "$THEOS"
+          mkdir -p "$THEOS/sdks"
+          SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
+          echo "Using iOS SDK: $SDK_PATH"
+          ln -sfn "$SDK_PATH" "$THEOS/sdks/"
+
+      - name: Build BrhoTweak.dylib
+        run: |
+          export THEOS="$HOME/theos"
+          if [ -f "BrhoTweak_Source/Makefile" ]; then
+            cd BrhoTweak_Source
+          fi
+          make clean all FINALPACKAGE=1
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          if [ -f ".theos/obj/BrhoTweak.dylib" ]; then
+            cp ".theos/obj/BrhoTweak.dylib" "$GITHUB_WORKSPACE/output/BrhoTweak.dylib"
+          elif [ -f ".theos/obj/debug/BrhoTweak.dylib" ]; then
+            cp ".theos/obj/debug/BrhoTweak.dylib" "$GITHUB_WORKSPACE/output/BrhoTweak.dylib"
+          else
+            FOUND="$(find .theos/obj -maxdepth 2 -name 'BrhoTweak.dylib' | head -n 1)"
+            if [ -z "$FOUND" ]; then
+              echo "ERROR: BrhoTweak.dylib not found after build!"
+              ls -laR .theos/obj || true
+              exit 1
+            fi
+            cp "$FOUND" "$GITHUB_WORKSPACE/output/BrhoTweak.dylib"
+          fi
+          ldid -S "$GITHUB_WORKSPACE/output/BrhoTweak.dylib"
+          ls -lh "$GITHUB_WORKSPACE/output/BrhoTweak.dylib"
+          file "$GITHUB_WORKSPACE/output/BrhoTweak.dylib"
+
+      - name: Upload BrhoTweak.dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: BrhoTweak-v3-dylib
+          path: output/BrhoTweak.dylib
+          if-no-files-found: error
